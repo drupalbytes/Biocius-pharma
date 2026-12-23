@@ -1,0 +1,306 @@
+import { useEffect, useState } from 'react'
+import { Building2, Clock, Heart, Mail, Phone } from 'lucide-react'
+import { client, urlFor } from '../sanity'
+
+const FOOTER_QUERY = `*[_type == "footer"][0]{
+  brand {
+    logo,
+    description
+  },
+  socialLinks[] {
+    _key,
+    platform,
+    url
+  },
+  navigation {
+    title,
+    links[] {
+      _key,
+      label,
+      href
+    }
+  },
+  divisions {
+    title,
+    items[] {
+      _key,
+      label,
+      color,
+      href
+    }
+  },
+  corporateDesk {
+    title,
+    address,
+    phone,
+    email,
+    hours
+  },
+  bottomBar {
+    copyright,
+    developerName,
+    developerUrl,
+    disclaimer
+  }
+}`
+
+const SOCIAL_CONFIG = {
+  whatsapp: {
+    label: 'WhatsApp',
+    className: 'hover:bg-[#25D366] hover:border-[#25D366] hover:text-white',
+    icon: (
+      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+      </svg>
+    ),
+  },
+  facebook: {
+    label: 'Facebook',
+    className: 'hover:bg-[#1877F2] hover:border-[#1877F2] hover:text-white',
+    icon: (
+      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M22.675 0h-21.35C.597 0 0 .597 0 1.325v21.351C0 23.403.597 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.597 1.323-1.324V1.325C24 .597 23.403 0 22.675 0z" />
+      </svg>
+    ),
+  },
+  instagram: {
+    label: 'Instagram',
+    className: 'hover:bg-[#E4405F] hover:border-[#E4405F] hover:text-white',
+    icon: (
+      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+      </svg>
+    ),
+  },
+  youtube: {
+    label: 'YouTube',
+    className: 'hover:bg-[#FF0000] hover:border-[#FF0000] hover:text-white',
+    icon: (
+      <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+      </svg>
+    ),
+  },
+}
+
+export default function Footer({ onNavigate }) {
+  const [footerData, setFooterData] = useState(null)
+
+  useEffect(() => {
+    client
+      .fetch(FOOTER_QUERY)
+      .then((res) => setFooterData(res))
+      .catch((err) => console.error('Footer fetch error:', err))
+  }, [])
+
+  if (!footerData) return null
+
+  const { brand, socialLinks, navigation, divisions, corporateDesk, bottomBar } = footerData
+
+  const handleLinkClick = (e, href) => {
+    if (onNavigate) {
+      e.preventDefault()
+      onNavigate(href || '/')
+    }
+  }
+
+  return (
+    <footer className="bg-[#081F3D] text-slate-300">
+      {/* Top gradient accent border */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#E11D48] via-[#0284C7] to-[#0D9488]" />
+
+      <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-5 sm:px-6 lg:pt-14 lg:pb-6">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          {/* 1. Brand Column */}
+          <div className="lg:col-span-4">
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, '/')}
+              className="mb-4 inline-flex items-center"
+            >
+              {brand?.logo ? (
+                <div className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 shadow-sm">
+                  <img
+                    src={urlFor(brand.logo).width(240).url()}
+                    alt={brand.logo.alt || 'Biocius Pharma Logo'}
+                    className="h-9 w-auto object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-xl font-bold text-white">
+                    B
+                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500" />
+                  </div>
+                  <div className="leading-none">
+                    <span className="block text-lg font-extrabold tracking-tight text-white">
+                      BIOCIUS<sup className="text-[10px] text-rose-500">®</sup>
+                    </span>
+                    <span className="block text-[9px] font-semibold tracking-[0.14em] text-teal-400">
+                      TO MAKE A HEALTHY LIFE
+                    </span>
+                  </div>
+                </div>
+              )}
+            </a>
+
+            {brand?.description && (
+              <p className="max-w-sm text-sm leading-relaxed text-slate-300/90">
+                {brand.description}
+              </p>
+            )}
+
+            {/* Social Media Icons */}
+            {socialLinks?.length > 0 && (
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                {socialLinks.map((social, index) => {
+                  const cfg = SOCIAL_CONFIG[social.platform]
+                  if (!cfg || !social.url) return null
+                  return (
+                    <a
+                      key={social._key || index}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={cfg.label}
+                      title={cfg.label}
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-all duration-200 hover:-translate-y-0.5 ${cfg.className}`}
+                    >
+                      {cfg.icon}
+                    </a>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 2. Navigation Column */}
+          {navigation && (
+            <div className="lg:col-span-2">
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-teal-400">
+                {navigation.title || 'NAVIGATION'}
+              </h3>
+              <ul className="space-y-2.5 text-sm">
+                {navigation.links?.map((link, index) => (
+                  <li key={link._key || index}>
+                    <a
+                      href={link.href || '/'}
+                      onClick={(e) => handleLinkClick(e, link.href || '/')}
+                      className="text-slate-300 transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* 3. Therapeutic Divisions Column */}
+          {divisions && (
+            <div className="lg:col-span-3">
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-teal-400">
+                {divisions.title || 'THERAPEUTIC DIVISIONS'}
+              </h3>
+              <ul className="space-y-3 text-sm">
+                {divisions.items?.map((item, index) => (
+                  <li key={item._key || index}>
+                    <a
+                      href={item.href || '/products'}
+                      onClick={(e) => handleLinkClick(e, item.href || '/products')}
+                      className="inline-flex items-center gap-2.5 text-slate-300 transition-colors hover:text-white"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color || '#14B8A6' }}
+                      />
+                      <span>{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* 4. Corporate Desk Column */}
+          {corporateDesk && (
+            <div className="lg:col-span-3">
+              <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-teal-400">
+                {corporateDesk.title || 'CORPORATE DESK'}
+              </h3>
+              <ul className="space-y-3.5 text-sm text-slate-300">
+                {corporateDesk.address && (
+                  <li className="flex items-start gap-2.5">
+                    <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                    <span>{corporateDesk.address}</span>
+                  </li>
+                )}
+                {corporateDesk.phone && (
+                  <li className="flex items-center gap-2.5">
+                    <Phone className="h-4 w-4 shrink-0 text-sky-400" />
+                    <a
+                      href={`tel:${corporateDesk.phone.replace(/\s+/g, '')}`}
+                      className="transition-colors hover:text-white"
+                    >
+                      {corporateDesk.phone}
+                    </a>
+                  </li>
+                )}
+                {corporateDesk.email && (
+                  <li className="flex items-center gap-2.5">
+                    <Mail className="h-4 w-4 shrink-0 text-rose-400" />
+                    <a
+                      href={`mailto:${corporateDesk.email}`}
+                      className="transition-colors hover:text-white"
+                    >
+                      {corporateDesk.email}
+                    </a>
+                  </li>
+                )}
+                {corporateDesk.hours && (
+                  <li className="flex items-start gap-2.5">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                    <span>{corporateDesk.hours}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Copyright Bar */}
+        {bottomBar && (
+          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
+            <p className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+              <span>{bottomBar.copyright || '© 2026 Biocius Pharma. All rights reserved.'}</span>
+              <span className="text-slate-600">|</span>
+              <span className="inline-flex items-center gap-1">
+                Developed with
+                <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" aria-label="love" />
+                by
+                {bottomBar.developerUrl ? (
+                  <a
+                    href={bottomBar.developerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-teal-400 transition-colors hover:text-white"
+                  >
+                    {bottomBar.developerName || 'smithranjan'}
+                  </a>
+                ) : (
+                  <span className="font-semibold text-teal-400">
+                    {bottomBar.developerName || 'smithranjan'}
+                  </span>
+                )}
+              </span>
+            </p>
+
+            {bottomBar.disclaimer && (
+              <p className="text-center sm:text-right">{bottomBar.disclaimer}</p>
+            )}
+          </div>
+        )}
+      </div>
+    </footer>
+  )
+}
