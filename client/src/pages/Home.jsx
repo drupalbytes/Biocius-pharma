@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { client } from '../sanity'
+import HeroSlider from '../components/home/HeroSlider'
 import HeroBanner from '../components/home/HeroBanner'
 import TherapeuticPillars from '../components/home/TherapeuticPillars'
 import FeaturedFormulations from '../components/home/FeaturedFormulations'
@@ -7,6 +8,17 @@ import PcdBanner from '../components/home/PcdBanner'
 import HealthInsights from '../components/home/HealthInsights'
 
 const HOME_QUERY = `*[_type == "homePage"][0]{
+  heroSlider[] {
+    _key,
+    badge,
+    title,
+    subtitle,
+    buttonText,
+    buttonLink,
+    secondaryButtonText,
+    secondaryButtonLink,
+    "image": image.asset->url
+  },
   hero {
     badgeText,
     headingLine1,
@@ -81,6 +93,7 @@ export default function Home({ onNavigate }) {
 
   return (
     <div className="bg-white">
+      <HeroSlider slides={data.heroSlider} onNavigate={onNavigate} />
       <HeroBanner hero={data.hero} onNavigate={onNavigate} />
       <TherapeuticPillars data={data.therapeuticPillars} onNavigate={onNavigate} />
       <FeaturedFormulations data={data.featuredFormulations} onNavigate={onNavigate} />

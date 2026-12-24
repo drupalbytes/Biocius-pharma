@@ -11,7 +11,7 @@ export default function PcdBanner({ data, onNavigate }) {
   }
 
   return (
-    <section className="bg-white py-16 lg:py-20">
+    <section className="bg-white py-10 lg:py-14">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061E3D] via-[#0B3C6D] to-[#00897B] px-6 py-12 text-white shadow-xl sm:px-10 lg:px-14 lg:py-16">
           <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center lg:gap-12">

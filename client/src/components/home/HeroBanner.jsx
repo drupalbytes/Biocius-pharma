@@ -38,7 +38,7 @@ export default function HeroBanner({ hero, onNavigate }) {
   }
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F9FD] via-[#F9FCFF] to-[#EEF8F7] py-14 lg:py-20">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F9FD] via-[#F9FCFF] to-[#EEF8F7] py-10 lg:py-10">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column */}
@@ -64,32 +64,9 @@ export default function HeroBanner({ hero, onNavigate }) {
               </p>
             )}
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              {hero.primaryCta?.label && (
-                <a
-                  href={hero.primaryCta.href || '/products'}
-                  onClick={(e) => handleLinkClick(e, hero.primaryCta.href || '/products')}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#08203E] via-[#0B4A6E] to-[#00897B] px-6 py-3.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95"
-                >
-                  {hero.primaryCta.label}
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              )}
-
-              {hero.secondaryCta?.label && (
-                <a
-                  href={hero.secondaryCta.href || '/pcd-distribution'}
-                  onClick={(e) => handleLinkClick(e, hero.secondaryCta.href || '/pcd-distribution')}
-                  className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white px-6 py-3.5 text-sm font-semibold text-[#C8104B] shadow-xs transition hover:border-rose-300 hover:bg-rose-50"
-                >
-                  {hero.secondaryCta.label}
-                </a>
-              )}
-            </div>
-
             {/* Stats Row */}
             {hero.stats?.length > 0 && (
-              <div className="mt-10 grid grid-cols-2 gap-6 border-t border-slate-200/80 pt-7 sm:grid-cols-4">
+              <div className="mt-5 grid grid-cols-2 gap-6 border-t border-slate-200/80 pt-7 sm:grid-cols-4">
                 {hero.stats.map((stat, idx) => (
                   <div key={stat._key || idx}>
                     <p className="text-2xl font-extrabold text-[#08203E]">{stat.value}</p>

@@ -34,7 +34,7 @@ export default function HealthInsights({ data, onNavigate }) {
   }
 
   return (
-    <section className="bg-slate-50/50 py-16 lg:py-20">
+    <section className="bg-slate-50/50 py-10 lg:py-10">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>

@@ -82,7 +82,7 @@ export default function Header({ onNavigate }) {
       <img
         src={urlFor(bottomBar.logo).width(240).url()}
         alt={bottomBar.logo.alt || 'Biocius Pharma Logo'}
-        className="h-17 w-auto object-contain sm:h-17"
+        className="h-[54px] w-auto object-contain sm:h-17"
       />
     ) : (
       <div className="flex items-center gap-2.5">
@@ -105,12 +105,13 @@ export default function Header({ onNavigate }) {
     <>
       {/* 1. TOP UTILITY BAR */}
       {topBar?.showTopBar !== false && (
-        <div className="bg-gradient-to-r from-[#062044] via-[#0B3C6D] to-[#007F78] text-white text-xs sm:text-sm">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-            <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+        <div className="bg-gradient-to-r from-[#062044] via-[#0B3C6D] to-[#007F78] text-white">
+          <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-1.5 px-2.5 py-2 sm:px-6 md:flex-row md:justify-between md:gap-2">
+            {/* Line 1 on mobile: Badge + Phone side by side */}
+            <div className="flex w-full items-center justify-between gap-2 md:w-auto md:justify-start md:gap-6">
               {topBar?.badgeText && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-medium backdrop-blur-sm">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs md:text-sm">
+                  <Sparkles className="h-3 w-3 shrink-0 text-amber-300 sm:h-3.5 sm:w-3.5" />
                   {topBar.badgeText}
                 </span>
               )}
@@ -118,22 +119,25 @@ export default function Header({ onNavigate }) {
               {topBar?.phone && (
                 <a
                   href={`tel:${topBar.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-1.5 font-medium text-white/95 transition hover:text-cyan-200 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-medium text-white/95 transition hover:text-cyan-200 sm:gap-1.5 sm:text-xs md:text-sm"
                 >
-                  <Phone className="h-3.5 w-3.5 text-cyan-200 shrink-0" />
+                  <Phone className="h-3 w-3 shrink-0 text-cyan-200 sm:h-3.5 sm:w-3.5" />
                   {topBar.phone}
                 </a>
               )}
             </div>
 
+            {/* Line 2 on mobile: 3rd CTA item */}
             {topBar?.ctaLabel && (
               <a
                 href={topBar.ctaLink || '/pcd-distribution'}
-                onClick={(e) => handleLinkClick(e, topBar.ctaLink || '/pcd-distribution')}
-                className="hidden md:inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-cyan-200 whitespace-nowrap"
+                onClick={(e) =>
+                  handleLinkClick(e, topBar.ctaLink || '/pcd-distribution')
+                }
+                className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-white transition hover:text-cyan-200 sm:gap-1.5 sm:text-xs md:text-sm"
               >
                 {topBar.ctaLabel}
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </a>
             )}
           </div>
@@ -287,31 +291,19 @@ export default function Header({ onNavigate }) {
               })}
             </nav>
 
-            {/* Drawer Footer (Phone + CTA) */}
-            {(topBar?.phone || bottomBar.ctaButton?.label) && (
+            {/* Drawer Footer (CTA) */}
+            {bottomBar.ctaButton?.label && (
               <div className="border-t border-slate-100 bg-slate-50/80 p-4">
-                {topBar?.phone && (
-                  <a
-                    href={`tel:${topBar.phone.replace(/\s+/g, '')}`}
-                    className="mb-3 flex items-center gap-2 px-1 text-xs font-medium text-slate-600 hover:text-[#0B2244]"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-[#007F78]" />
-                    {topBar.phone}
-                  </a>
-                )}
-
-                {bottomBar.ctaButton?.label && (
-                  <a
-                    href={bottomBar.ctaButton.href || '/contact'}
-                    onClick={(e) =>
-                      handleLinkClick(e, bottomBar.ctaButton.href || '/contact')
-                    }
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-4 py-3 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition-all"
-                  >
-                    {bottomBar.ctaButton.label}
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
-                )}
+                <a
+                  href={bottomBar.ctaButton.href || '/contact'}
+                  onClick={(e) =>
+                    handleLinkClick(e, bottomBar.ctaButton.href || '/contact')
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-4 py-3 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition-all"
+                >
+                  {bottomBar.ctaButton.label}
+                  <ArrowRight className="h-4 w-4" />
+                </a>
               </div>
             )}
           </aside>
