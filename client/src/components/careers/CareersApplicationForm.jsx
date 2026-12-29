@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, CheckCircle2, Upload } from 'lucide-react'
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Upload } from 'lucide-react'
 
 export default function CareersApplicationForm({
   data,
@@ -11,13 +11,42 @@ export default function CareersApplicationForm({
   setSubmitted,
 }) {
   const [fileName, setFileName] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   if (!data) return null
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // Web3Forms connect karna ho to import.meta.env.VITE_WEB3FORMS_KEY use karein
-    setSubmitted(true)
+    setIsSubmitting(true)
+    setError('')
+
+    const formData = new FormData(e.target)
+    formData.append('access_key', import.meta.env.VITE_WEB3FORMS_KEY)
+    formData.append('subject', `New Job Application | ${selectedRole} — Biocius Pharma`)
+    formData.append('from_name', 'Biocius Pharma Careers')
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const result = await response.json()
+
+      if (result.success) {
+        setSubmitted(true)
+        setFileName('')
+        e.target.reset()
+      } else {
+        setError(result.message || 'Submission failed. Please try again.')
+      }
+    } catch (err) {
+      console.error('Careers form submit error:', err)
+      setError('Network error. Please check your connection and try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -44,12 +73,16 @@ export default function CareersApplicationForm({
             onSubmit={handleSubmit}
             className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
+            {/* Botcheck honeypot */}
+            <input type="checkbox" name="botcheck" className="hidden" />
+
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Full Name
               </label>
               <input
                 type="text"
+                name="name"
                 required
                 placeholder="Enter your name"
                 className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#007F78] focus:ring-2 focus:ring-[#007F78]/15"
@@ -62,6 +95,7 @@ export default function CareersApplicationForm({
               </label>
               <input
                 type="email"
+                name="email"
                 required
                 placeholder="you@example.com"
                 className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#007F78] focus:ring-2 focus:ring-[#007F78]/15"
@@ -74,6 +108,7 @@ export default function CareersApplicationForm({
               </label>
               <input
                 type="tel"
+                name="phone"
                 required
                 placeholder="+91 98765 43210"
                 className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#007F78] focus:ring-2 focus:ring-[#007F78]/15"
@@ -85,6 +120,7 @@ export default function CareersApplicationForm({
                 Position / Area of Interest
               </label>
               <select
+                name="position"
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#007F78] focus:ring-2 focus:ring-[#007F78]/15"
@@ -107,6 +143,7 @@ export default function CareersApplicationForm({
                 <span className="truncate">{fileName || 'Choose File'}</span>
                 <input
                   type="file"
+                  name="attachment"
                   accept=".pdf,.doc,.docx"
                   className="hidden"
                   onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
@@ -117,12 +154,29 @@ export default function CareersApplicationForm({
             <div className="flex items-end">
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+                disabled={isSubmitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {data.buttonText || 'Submit Application'}
-                <ArrowRight className="h-4 w-4" />
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    {data.buttonText || 'Submit Application'}
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </div>
+
+            {error && (
+              <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
           </form>
         )}
       </div>
