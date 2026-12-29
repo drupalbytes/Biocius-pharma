@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Upload } from 'lucide-react'
+import { AlertCircle, ArrowRight, CheckCircle2, Link2, Loader2 } from 'lucide-react'
 
 export default function CareersApplicationForm({
   data,
@@ -10,7 +10,6 @@ export default function CareersApplicationForm({
   submitted,
   setSubmitted,
 }) {
-  const [fileName, setFileName] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
 
@@ -36,7 +35,6 @@ export default function CareersApplicationForm({
 
       if (result.success) {
         setSubmitted(true)
-        setFileName('')
         e.target.reset()
       } else {
         setError(result.message || 'Submission failed. Please try again.')
@@ -136,19 +134,18 @@ export default function CareersApplicationForm({
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Upload Resume / CV (PDF, DOC)
+                Resume / CV Link (Google Drive / Dropbox)
               </label>
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-[#007F78] hover:text-[#007F78]">
-                <Upload className="h-4 w-4 shrink-0" />
-                <span className="truncate">{fileName || 'Choose File'}</span>
+              <div className="relative">
+                <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
-                  type="file"
-                  name="attachment"
-                  accept=".pdf,.doc,.docx"
-                  className="hidden"
-                  onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
+                  type="url"
+                  name="resume_link"
+                  required
+                  placeholder="https://drive.google.com/..."
+                  className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3.5 text-sm outline-none focus:border-[#007F78] focus:ring-2 focus:ring-[#007F78]/15"
                 />
-              </label>
+              </div>
             </div>
 
             <div className="flex items-end">
@@ -172,7 +169,7 @@ export default function CareersApplicationForm({
             </div>
 
             {error && (
-              <div className="sm:col-span-2 lg:col-span-3 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:col-span-2 lg:col-span-3">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
