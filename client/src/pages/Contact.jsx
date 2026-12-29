@@ -3,6 +3,7 @@ import { client } from '../sanity'
 import ContactHero from '../components/contact/ContactHero'
 import ContactInfoCards from '../components/contact/ContactInfoCards'
 import ContactForm from '../components/contact/ContactForm'
+import ContactMap from '../components/contact/ContactMap'
 
 const CONTACT_QUERY = `*[_type == "contactPage"][0]{
   hero {
@@ -25,6 +26,12 @@ const CONTACT_QUERY = `*[_type == "contactPage"][0]{
     defaultInquiryType,
     productOptions,
     submitLabel
+  },
+  map {
+    showMap,
+    eyebrow,
+    title,
+    embedCode
   }
 }`
 
@@ -59,6 +66,8 @@ export default function Contact() {
           </div>
         </div>
       </section>
+
+      <ContactMap data={data.map} />
     </div>
   )
 }

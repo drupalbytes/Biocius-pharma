@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   ChevronRight,
+  FileText,
   Menu,
   Phone,
   Sparkles,
@@ -14,6 +15,7 @@ const HEADER_QUERY = `*[_type == "header"][0]{
   topBar {
     showTopBar,
     badgeText,
+    cinNumber,
     phone,
     ctaLabel,
     ctaLink
@@ -53,7 +55,7 @@ export default function Header({ onNavigate }) {
       .catch((err) => console.error('Header fetch error:', err))
   }, [])
 
-  // Jab mobile drawer open ho to background page scroll lock kar dein
+  // Lock background scroll when mobile drawer is open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden'
@@ -68,6 +70,7 @@ export default function Header({ onNavigate }) {
   if (!headerData) return null
 
   const { topBar, bottomBar } = headerData
+  const cinText = topBar?.cinNumber || 'CIN:U24100DL2021PTC384529'
 
   const handleLinkClick = (e, href) => {
     setIsOpen(false)
@@ -106,20 +109,27 @@ export default function Header({ onNavigate }) {
       {/* 1. TOP UTILITY BAR */}
       {topBar?.showTopBar !== false && (
         <div className="bg-gradient-to-r from-[#062044] via-[#0B3C6D] to-[#007F78] text-white">
-          <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-1.5 px-2.5 py-2 sm:px-6 md:flex-row md:justify-between md:gap-2">
-            {/* Line 1 on mobile: Badge + Phone side by side */}
-            <div className="flex w-full items-center justify-between gap-2 md:w-auto md:justify-start md:gap-6">
+          <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-1.5 px-2.5 py-2 sm:px-6 md:flex-row md:justify-between md:gap-4">
+            {/* Left group: Badge + CIN + Phone */}
+            <div className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1.5 md:w-auto md:justify-start md:gap-x-5">
               {topBar?.badgeText && (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-medium backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs md:text-sm">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-medium backdrop-blur-sm sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
                   <Sparkles className="h-3 w-3 shrink-0 text-amber-300 sm:h-3.5 sm:w-3.5" />
                   {topBar.badgeText}
+                </span>
+              )}
+
+              {cinText && (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-medium text-white/95 sm:gap-1.5 sm:text-xs">
+                  <FileText className="h-3 w-3 shrink-0 text-amber-300 sm:h-3.5 sm:w-3.5" />
+                  {cinText}
                 </span>
               )}
 
               {topBar?.phone && (
                 <a
                   href={`tel:${topBar.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-medium text-white/95 transition hover:text-cyan-200 sm:gap-1.5 sm:text-xs md:text-sm"
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px] font-medium text-white/95 transition hover:text-cyan-200 sm:gap-1.5 sm:text-xs"
                 >
                   <Phone className="h-3 w-3 shrink-0 text-cyan-200 sm:h-3.5 sm:w-3.5" />
                   {topBar.phone}
@@ -127,7 +137,7 @@ export default function Header({ onNavigate }) {
               )}
             </div>
 
-            {/* Line 2 on mobile: 3rd CTA item */}
+            {/* Right CTA */}
             {topBar?.ctaLabel && (
               <a
                 href={topBar.ctaLink || '/pcd-distribution'}
@@ -146,20 +156,20 @@ export default function Header({ onNavigate }) {
 
       {/* 2. MAIN STICKY NAVBAR */}
       {bottomBar && (
-        <header className="sticky top-0 z-50 bg-white border-b border-slate-200/80 shadow-sm">
+        <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white shadow-sm">
           <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6 sm:py-3.5">
             <div className="flex items-center justify-between gap-4">
               {/* Logo */}
               <a
                 href="/"
                 onClick={(e) => handleLinkClick(e, '/')}
-                className="flex shrink-0 items-center group"
+                className="group flex shrink-0 items-center"
               >
                 {renderLogo()}
               </a>
 
               {/* Desktop Navigation */}
-              <nav className="hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-8">
+              <nav className="hidden flex-1 items-center justify-center gap-6 lg:flex xl:gap-8">
                 {bottomBar.navItems?.map((link, index) => {
                   const isActive = checkIsActive(link.href)
                   return (
@@ -176,7 +186,7 @@ export default function Header({ onNavigate }) {
                       {link.label}
                       {/* Smooth animated underline */}
                       <span
-                        className={`absolute bottom-0 left-0 h-[2.5px] w-full rounded-full bg-gradient-to-r from-[#0B3C6D] to-[#007F78] transition-transform duration-300 ease-out origin-center ${
+                        className={`absolute bottom-0 left-0 h-[2.5px] w-full origin-center rounded-full bg-gradient-to-r from-[#0B3C6D] to-[#007F78] transition-transform duration-300 ease-out ${
                           isActive
                             ? 'scale-x-100'
                             : 'scale-x-0 group-hover:scale-x-100'
@@ -194,7 +204,7 @@ export default function Header({ onNavigate }) {
                   onClick={(e) =>
                     handleLinkClick(e, bottomBar.ctaButton.href || '/contact')
                   }
-                  className="hidden lg:inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]"
+                  className="hidden shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98] lg:inline-flex"
                 >
                   {bottomBar.ctaButton.label}
                   <ArrowRight className="h-4 w-4" />
@@ -207,7 +217,7 @@ export default function Header({ onNavigate }) {
                 onClick={() => setIsOpen(true)}
                 aria-label="Open navigation menu"
                 aria-expanded={isOpen}
-                className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100/80 text-[#0B2244] hover:bg-sky-50 hover:text-[#007F78] active:scale-95 transition-all"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100/80 text-[#0B2244] transition-all hover:bg-sky-50 hover:text-[#007F78] active:scale-95 lg:hidden"
               >
                 <Menu className="h-6 w-6" />
               </button>
@@ -220,8 +230,8 @@ export default function Header({ onNavigate }) {
             aria-hidden="true"
             className={`fixed inset-0 z-50 bg-[#062044]/60 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden ${
               isOpen
-                ? 'opacity-100 pointer-events-auto'
-                : 'opacity-0 pointer-events-none'
+                ? 'pointer-events-auto opacity-100'
+                : 'pointer-events-none opacity-0'
             }`}
           />
 
@@ -230,15 +240,15 @@ export default function Header({ onNavigate }) {
             role="dialog"
             aria-modal="true"
             aria-label="Mobile Navigation"
-            className={`fixed top-0 left-0 z-50 flex h-full w-[82%] max-w-xs flex-col justify-between bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
+            className={`fixed left-0 top-0 z-50 flex h-full w-[82%] max-w-xs flex-col justify-between bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
               isOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
           >
             {/* Drawer Header */}
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-[#062044] to-[#0B3C6D] p-4 text-white">
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
                 {bottomBar?.logo ? (
-                  <div className="rounded-xl bg-white p-1.5 shrink-0">
+                  <div className="shrink-0 rounded-xl bg-white p-1.5">
                     <img
                       src={urlFor(bottomBar.logo).width(160).url()}
                       alt={bottomBar.logo.alt || 'Biocius Pharma Logo'}
@@ -256,7 +266,7 @@ export default function Header({ onNavigate }) {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close navigation menu"
-                className="shrink-0 rounded-lg bg-white/10 p-2 text-white hover:bg-white/20 active:scale-90 transition-all"
+                className="shrink-0 rounded-lg bg-white/10 p-2 text-white transition-all hover:bg-white/20 active:scale-90"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -276,8 +286,8 @@ export default function Header({ onNavigate }) {
                     }}
                     className={`group flex items-center justify-between rounded-xl px-4 py-3 font-semibold transition-all duration-300 ${
                       isOpen
-                        ? 'opacity-100 translate-x-0'
-                        : 'opacity-0 -translate-x-4'
+                        ? 'translate-x-0 opacity-100'
+                        : '-translate-x-4 opacity-0'
                     } ${
                       isActive
                         ? 'border-l-4 border-[#007F78] bg-sky-50 text-[#0B3C6D]'
@@ -299,7 +309,7 @@ export default function Header({ onNavigate }) {
                   onClick={(e) =>
                     handleLinkClick(e, bottomBar.ctaButton.href || '/contact')
                   }
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-4 py-3 text-sm font-semibold text-white shadow-md active:scale-[0.98] transition-all"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0B2244] via-[#0B4A6E] to-[#007F78] px-4 py-3 text-sm font-semibold text-white shadow-md transition-all active:scale-[0.98]"
                 >
                   {bottomBar.ctaButton.label}
                   <ArrowRight className="h-4 w-4" />

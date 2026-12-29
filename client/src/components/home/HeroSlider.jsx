@@ -72,71 +72,133 @@ export default function HeroSlider({ slides = defaultSlides, autoSlideInterval =
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
+      {/* Keyframe Animation Styles */}
+      <style>{`
+        @keyframes heroFadeUp {
+          0% {
+            opacity: 0;
+            transform: translateY(24px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes biociusTextShimmer {
+          0% {
+            background-position: 200% center;
+          }
+          100% {
+            background-position: -200% center;
+          }
+        }
+        .animate-hero-fade-up {
+          opacity: 0;
+          animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .hero-teal-shimmer {
+          background-image: linear-gradient(
+            110deg,
+            #ffffff 0%,
+            #ffffff 36%,
+            #5eead4 46%,
+            #2dd4bf 50%,
+            #38bdf8 54%,
+            #ffffff 64%,
+            #ffffff 100%
+          );
+          background-size: 250% 100%;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          animation:
+            heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
+            biociusTextShimmer 4.5s linear infinite;
+          opacity: 0;
+        }
+      `}</style>
+
       {/* Slides */}
-      {slides.map((slide, index) => (
-        <div
-          key={slide.id || index}
-          className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-            index === current ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-          }`}
-        >
-          {/* Background Image */}
-          <img
-            src={slide.image}
-            alt={slide.title}
-            className="w-full h-full object-cover object-center scale-105 transition-transform duration-[6000ms] ease-out"
-            style={{ transform: index === current ? "scale(1.0)" : "scale(1.08)" }}
-          />
+      {slides.map((slide, index) => {
+        const isActive = index === current;
 
-          {/* Gradient Overlay (matches Biocius Navy & Teal theme) */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#061A2E]/90 via-[#0A2540]/70 to-[#0B6E6E]/35" />
+        return (
+          <div
+            key={slide.id || index}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+              isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+            }`}
+          >
+            {/* Background Image */}
+            <img
+              src={slide.image}
+              alt={slide.title}
+              className="w-full h-full object-cover object-center transition-transform duration-[6000ms] ease-out"
+              style={{ transform: isActive ? "scale(1.0)" : "scale(1.08)" }}
+            />
 
-          {/* Text Content */}
-          <div className="absolute inset-0 flex items-center">
-            <div className="max-w-7xl mx-auto px-6 md:px-10 lg:px-12 w-full">
-              <div className="max-w-2xl text-white">
-                {slide.badge && (
-                  <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs sm:text-sm font-medium tracking-wide mb-5">
-                    <span className="w-2 h-2 rounded-full bg-[#2DD4BF]" />
-                    {slide.badge}
-                  </span>
-                )}
+            {/* Gradient Overlay (matches Biocius Navy & Teal theme) */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#061A2E]/90 via-[#0A2540]/70 to-[#0B6E6E]/35" />
 
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight mb-4">
-                  {slide.title}
-                </h1>
+            {/* Text Content */}
+            <div className="absolute inset-0 flex items-center">
+              <div className="max-w-7xl mx-auto px-6 md:px-10 lg:px-12 w-full">
+                {isActive && (
+                  <div key={current} className="max-w-2xl text-white">
+                    {slide.badge && (
+                      <span
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs sm:text-sm font-medium tracking-wide mb-5 animate-hero-fade-up"
+                        style={{ animationDelay: "0.08s" }}
+                      >
+                        <span className="w-2 h-2 rounded-full bg-[#2DD4BF]" />
+                        {slide.badge}
+                      </span>
+                    )}
 
-                {slide.subtitle && (
-                  <p className="text-base sm:text-lg text-slate-200 leading-relaxed mb-8 max-w-xl">
-                    {slide.subtitle}
-                  </p>
-                )}
+                    {/* Teal Shimmer Animated Title */}
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight mb-4 hero-teal-shimmer">
+                      {slide.title}
+                    </h1>
 
-                <div className="flex flex-wrap items-center gap-4">
-                  {slide.buttonText && (
-                    <Link
-                      to={slide.buttonLink || "/products"}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B6E6E] hover:bg-[#095959] text-white font-semibold text-sm sm:text-base transition-all shadow-lg shadow-[#0B6E6E]/30"
+                    {slide.subtitle && (
+                      <p
+                        className="text-base sm:text-lg text-slate-200 leading-relaxed mb-8 max-w-xl animate-hero-fade-up"
+                        style={{ animationDelay: "0.3s" }}
+                      >
+                        {slide.subtitle}
+                      </p>
+                    )}
+
+                    <div
+                      className="flex flex-wrap items-center gap-4 animate-hero-fade-up"
+                      style={{ animationDelay: "0.45s" }}
                     >
-                      {slide.buttonText}
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  )}
+                      {slide.buttonText && (
+                        <Link
+                          to={slide.buttonLink || "/products"}
+                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0B6E6E] hover:bg-[#095959] text-white font-semibold text-sm sm:text-base transition-all shadow-lg shadow-[#0B6E6E]/30"
+                        >
+                          {slide.buttonText}
+                          <ArrowRight className="w-4 h-4" />
+                        </Link>
+                      )}
 
-                  {slide.secondaryButtonText && (
-                    <Link
-                      to={slide.secondaryButtonLink || "/contact"}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white font-semibold text-sm sm:text-base transition-all"
-                    >
-                      {slide.secondaryButtonText}
-                    </Link>
-                  )}
-                </div>
+                      {slide.secondaryButtonText && (
+                        <Link
+                          to={slide.secondaryButtonLink || "/contact"}
+                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white font-semibold text-sm sm:text-base transition-all"
+                        >
+                          {slide.secondaryButtonText}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
 
       {/* Previous / Next Arrows */}
       {total > 1 && (

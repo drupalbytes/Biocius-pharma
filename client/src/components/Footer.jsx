@@ -5,7 +5,8 @@ import { client, urlFor } from '../sanity'
 const FOOTER_QUERY = `*[_type == "footer"][0]{
   brand {
     logo,
-    description
+    description,
+    badge
   },
   socialLinks[] {
     _key,
@@ -169,6 +170,17 @@ export default function Footer({ onNavigate }) {
                     </a>
                   )
                 })}
+              </div>
+            )}
+
+            {/* Certification Badge */}
+            {brand?.badge && (
+              <div className="mt-6">
+                <img
+                  src={urlFor(brand.badge).width(240).url()}
+                  alt={brand.badge.alt || 'Great Place To Work Certified 2026'}
+                  className="h-24 w-auto rounded-md bg-white p-1 shadow-sm"
+                />
               </div>
             )}
           </div>
