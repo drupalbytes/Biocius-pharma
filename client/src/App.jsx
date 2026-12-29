@@ -8,6 +8,7 @@ import ProductDetail from './pages/ProductDetail'
 import Quality from './pages/Quality'
 import PcdDistribution from './pages/PcdDistribution'
 import HealthInsights from './pages/HealthInsights'
+import Careers from './pages/Careers'
 import Contact from './pages/Contact'
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="/quality" element={<Quality />} />
             <Route path="/pcd-distribution" element={<PcdDistribution />} />
             <Route path="/health-insights" element={<HealthInsights />} />
+            <Route path="/careers" element={<Careers/>} />
             <Route path="/contact" element={<Contact />} />
           </Routes>
         </main>

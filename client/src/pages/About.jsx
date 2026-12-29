@@ -16,6 +16,13 @@ const ABOUT_QUERY = `*[_type == "aboutPage"][0]{
     eyebrow,
     title,
     paragraphs,
+    leadershipTitle,
+    leadership[] {
+      _key,
+      name,
+      role,
+      image
+    },
     mission { badge, title, description },
     vision { badge, title, description }
   },

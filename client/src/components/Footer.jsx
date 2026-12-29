@@ -39,8 +39,7 @@ const FOOTER_QUERY = `*[_type == "footer"][0]{
   bottomBar {
     copyright,
     developerName,
-    developerUrl,
-    disclaimer
+    developerUrl
   }
 }`
 
@@ -270,8 +269,8 @@ export default function Footer({ onNavigate }) {
 
         {/* Bottom Copyright Bar */}
         {bottomBar && (
-          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
-            <p className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+          <div className="mt-12 flex items-center justify-center border-t border-white/10 pt-6 text-center text-xs text-slate-400">
+            <p className="flex flex-wrap items-center justify-center gap-1.5">
               <span>{bottomBar.copyright || '© 2026 Biocius Pharma. All rights reserved.'}</span>
               <span className="text-slate-600">|</span>
               <span className="inline-flex items-center gap-1">
@@ -294,10 +293,6 @@ export default function Footer({ onNavigate }) {
                 )}
               </span>
             </p>
-
-            {bottomBar.disclaimer && (
-              <p className="text-center sm:text-right">{bottomBar.disclaimer}</p>
-            )}
           </div>
         )}
       </div>
