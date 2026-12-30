@@ -53,24 +53,24 @@ export default function CompanyOverview({ data }) {
                     key={leader._key || idx}
                     className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
                   >
-                    {/* Top Image */}
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#08203E] to-[#007A6E]">
-                      {leader.image ? (
-                        <img
-                          src={
-                            typeof leader.image === 'string'
-                              ? leader.image
-                              : urlFor(leader.image).width(600).height(450).url()
-                          }
-                          alt={leader.name}
-                          className="h-full w-full object-cover object-top"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold tracking-wide text-white/90">
-                          {getInitials(leader.name)}
-                        </div>
-                      )}
-                    </div>
+                  {/* Top Image — Full box edge-to-edge without cropping */}
+                  <div className="w-full overflow-hidden bg-slate-50">
+                    {leader.image ? (
+                      <img
+                        src={
+                          typeof leader.image === 'string'
+                            ? leader.image
+                            : urlFor(leader.image).width(800).url()
+                        }
+                        alt={leader.name}
+                        className="block h-auto w-full"
+                      />
+                    ) : (
+                      <div className="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-[#08203E] to-[#007A6E] text-3xl font-extrabold tracking-wide text-white/90">
+                        {getInitials(leader.name)}
+                      </div>
+                    )}
+                  </div>
 
                     {/* Name & Position */}
                     <div className="p-4 text-center">
